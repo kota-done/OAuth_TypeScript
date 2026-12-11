@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite --config web/vite.config.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -p web/tsconfig.json && tsc -p api/tsconfig.json && tsc -p tests/tsconfig.json && tsc -p scripts/tsconfig.json",
     "lint": "eslint .",
     "test": "node --import tsx --test api/src/*.test.ts web/src/*.test.ts",
     "test:browser": "playwright test",

@@ -15,6 +15,12 @@ React画面からCognitoでログインし、アクセストークンを使っ�
 | `infra/` | Cognito、HTTP API、JWTオーソライザー、Lambda、IAM、ログ |
 | `tests/browser/` | 実ブラウザとモック認証先を使うテスト |
 
+現行文書は`docs/`、初期環境整備の記録は[docs/archive/](docs/archive/)へまとめています。作業計画は`docs/plan.md`に一本化しています。
+
+TypeScript設定は`tsconfig.base.json`を共通部分とし、`web/tsconfig.json`（ブラウザ）、`api/tsconfig.json`（Node.js）、`tests/tsconfig.json`（テスト）、`scripts/tsconfig.json`（開発ツール）に分離しています。`npm run typecheck`で4種類すべてを検査します。テスト設定には、Node.jsでの実行とブラウザコードの検証に必要な型を指定しています。
+
+VS Codeでは`.vscode/settings.json`で依存・生成物・キャッシュをエクスプローラーと検索から除外しています。ファイル自体は削除せず、Gitの除外は`.gitignore`で管理します。
+
 画面はローカルで起動します。EC2、DB、S3配信、独自パスワード画面は使用しません。
 
 ## 必要なもの

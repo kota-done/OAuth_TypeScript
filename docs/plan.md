@@ -4,6 +4,20 @@
 
 アプリとTerraformのソース作成、ローカル構成チェック、モック通信を使った実ブラウザテスト7件は完了。残るのはユーザー側でのAWSデプロイ後の実環境確認です。
 
+## フォルダ構成の整理（2026-12-12）
+
+- ユーザーから提案した整理の実施とコミットを依頼された。
+- web/・api/・infra/の役割分離、ルートの依存管理、単体テストのソース隣接配置を維持。
+- 旧ルートplan.mdをdocs/archive/bootstrap-plan.mdへ、旧docs/SETUP_RESULT.mdをdocs/archive/SETUP_RESULT.mdへ移動。現行計画は本書へ統一し、移動先のリンクを更新。
+- TypeScript共通設定をtsconfig.base.jsonとし、画面・Lambda・テスト・開発ツールの設定を分離。WebにはNodeのグローバル型、LambdaにはDOM型を与えない。
+- ESLintのグローバル定義もブラウザ用とNode.js用へ分離。
+- .vscode/settings.jsonで依存・生成物・キャッシュを表示と検索から除外。既存ファイル自体は削除しない。
+- npm run verify:allは終了コード0。4つの型検査、Lint、21テスト、画面・Lambdaビルド、Terraform fmt/validateとモックテスト3件が成功。
+- TypeScriptの仮想ファイルで、Webのdocumentは許可しprocessは拒否、Lambdaのprocessは許可しdocumentは拒否されることを確認。検証用ファイルは保存していない。
+- 全Markdownのローカルリンクが有効で、履歴本文は移動前と一致。画面・Lambdaのビルド成果物も変更前のSHA-256と一致。
+- generic-code-reviewで移動漏れ、型検査対象の漏れ、環境型の混在、実行コードへの影響を確認。重大な問題なし、判断はsafe to adopt。
+- 今回の変更は文書と開発設定のみ。ブラウザ7件の前回成功記録を維持し、今回のブラウザ再実行・AWS操作・pushは行わない。
+
 ## ソースのローカルコミット（2026-12-12）
 
 - ユーザーから作成したソースのコミットと、認証情報を含めないことを明示的に依頼された。
