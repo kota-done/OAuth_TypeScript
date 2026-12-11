@@ -1,0 +1,6 @@
+aws_profile           = "REPLACE_ME_NAMED_PROFILE"
+aws_account_id        = "000000000000" # 実際の対象アカウントへ変更。
+aws_region            = "ap-northeast-1"
+project_name          = "auth-lab"
+cognito_domain_prefix = "replace-me-auth-lab-unique-suffix"
+frontend_origin       = "http://localhost:5173"

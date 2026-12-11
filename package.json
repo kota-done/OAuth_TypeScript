@@ -1,0 +1,43 @@
+{
+  "name": "cognito-auth-playground",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^24.0.0"
+  },
+  "scripts": {
+    "dev": "vite --config web/vite.config.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "node --import tsx --test api/src/*.test.ts web/src/*.test.ts",
+    "test:browser": "playwright test",
+    "build:web": "vite build --config web/vite.config.ts",
+    "build:api": "node scripts/build-api.mjs",
+    "build": "npm run build:web && npm run build:api",
+    "verify": "npm run typecheck && npm run lint && npm test && npm run build",
+    "verify:infra": "terraform -chdir=infra init -backend=false -input=false && terraform -chdir=infra fmt -check -recursive && terraform -chdir=infra validate && terraform -chdir=infra test",
+    "verify:all": "npm run verify && npm run verify:infra"
+  },
+  "dependencies": {
+    "oidc-client-ts": "^3.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2"
+  }
+}
