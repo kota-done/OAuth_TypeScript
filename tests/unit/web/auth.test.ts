@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test, type TestContext } from 'node:test';
 import { InMemoryWebStorage } from 'oidc-client-ts';
-import { createAuth } from './auth.ts';
-import type { AppConfig } from './config.ts';
+import { createAuth } from '../../../web/src/auth.ts';
+import type { AppConfig } from '../../../web/src/config.ts';
 
 const config: AppConfig = {
   authority: 'https://issuer.example.test/pool',

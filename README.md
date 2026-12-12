@@ -14,10 +14,14 @@ React画面からCognitoでログインし、アクセストークンを使っ�
 | `api/src/handler.ts` | 認証済みリクエストに固定メッセージを返すLambda |
 | `infra/` | Cognito、HTTP API、JWTオーソライザー、Lambda、IAM、ログ |
 | `tests/browser/` | 実ブラウザとモック認証先を使うテスト |
+| `tests/unit/` | Node.jsで実行する画面・Lambdaの単体テスト |
+| `scripts/` | Vite／Playwright設定とビルド処理 |
 
 現行文書は`docs/`、初期環境整備の記録は[docs/archive/](docs/archive/)へまとめています。作業計画は`docs/plan.md`に一本化しています。
 
 TypeScript設定は`tsconfig.base.json`を共通部分とし、`web/tsconfig.json`（ブラウザ）、`api/tsconfig.json`（Node.js）、`tests/tsconfig.json`（テスト）、`scripts/tsconfig.json`（開発ツール）に分離しています。`npm run typecheck`で4種類すべてを検査します。テスト設定には、Node.jsでの実行とブラウザコードの検証に必要な型を指定しています。
+
+単体テストは`tests/unit/`、ViteとPlaywrightの設定は`scripts/`へ配置し、各tsconfig.jsonの配下で管理します。単体テストはサブフォルダも再帰収集します。共通設定の`isolatedModules`で、単一ファイル変換で扱えない構文も検査します。現在の構成と将来の分割基準は[ソース構成と拡張時の方針](docs/source-structure.md)を参照してください。
 
 VS Codeでは`.vscode/settings.json`で依存・生成物・キャッシュをエクスプローラーと検索から除外しています。ファイル自体は削除せず、Gitの除外は`.gitignore`で管理します。
 

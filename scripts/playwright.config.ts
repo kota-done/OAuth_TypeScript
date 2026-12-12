@@ -1,12 +1,15 @@
 import { defineConfig } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
-  testDir: './tests/browser',
+  testDir: '../tests/browser',
+  outputDir: '../test-results',
   fullyParallel: false,
   workers: 1,
   reporter: 'list',
   use: { baseURL: 'http://localhost:5174', browserName: 'chromium', trace: 'off', screenshot: 'off' },
   webServer: {
+    cwd: fileURLToPath(new URL('..', import.meta.url)),
     command: 'npm run dev -- --port 5174',
     url: 'http://localhost:5174',
     reuseExistingServer: false,

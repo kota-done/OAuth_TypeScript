@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ApiError, fetchMessage } from './api.ts';
+import { ApiError, fetchMessage } from '../../../web/src/api.ts';
 
 test('アクセストークンをAuthorizationヘッダーにだけ付ける', async (t) => {
   t.mock.method(globalThis, 'fetch', async (url: string, options: RequestInit) => {

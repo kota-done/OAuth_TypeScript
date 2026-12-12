@@ -7,12 +7,12 @@
     "node": "^24.0.0"
   },
   "scripts": {
-    "dev": "vite --config web/vite.config.ts",
+    "dev": "vite --config scripts/vite.config.ts",
     "typecheck": "tsc -p web/tsconfig.json && tsc -p api/tsconfig.json && tsc -p tests/tsconfig.json && tsc -p scripts/tsconfig.json",
     "lint": "eslint .",
-    "test": "node --import tsx --test api/src/*.test.ts web/src/*.test.ts",
-    "test:browser": "playwright test",
-    "build:web": "vite build --config web/vite.config.ts",
+    "test": "node --import tsx --test \"tests/unit/**/*.test.ts\"",
+    "test:browser": "playwright test --config scripts/playwright.config.ts",
+    "build:web": "vite build --config scripts/vite.config.ts",
     "build:api": "node scripts/build-api.mjs",
     "build": "npm run build:web && npm run build:api",
     "verify": "npm run typecheck && npm run lint && npm test && npm run build",

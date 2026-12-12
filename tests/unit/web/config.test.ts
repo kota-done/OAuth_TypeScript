@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { loadConfig } from './config.ts';
+import { loadConfig } from '../../../web/src/config.ts';
 
 const env = {
   VITE_COGNITO_AUTHORITY: 'https://issuer.example.test/pool',

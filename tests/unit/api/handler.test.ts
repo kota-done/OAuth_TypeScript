@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
-import { handler, type MessageEvent } from './handler.ts';
+import { handler, type MessageEvent } from '../../../api/src/handler.ts';
 
 const previousScope = process.env.REQUIRED_SCOPE;
 
