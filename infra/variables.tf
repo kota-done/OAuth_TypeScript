@@ -45,6 +45,20 @@ variable "cognito_domain_prefix" {
   }
 }
 
+variable "test_user_email" {
+  description = "任意のテストユーザーの受信可能なメールアドレス。空文字なら作成しません。"
+  type        = string
+  default     = ""
+  nullable    = false
+  validation {
+    condition = var.test_user_email == "" || (
+      length(var.test_user_email) <= 128 &&
+      can(regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", var.test_user_email))
+    )
+    error_message = "未作成なら空文字、作成するなら空白を含まない128文字以内のメールアドレスを指定してください。"
+  }
+}
+
 variable "frontend_origin" {
   description = "画面のオリジン。パス・末尾スラッシュなし。ローカルHTTPまたはHTTPS。"
   type        = string

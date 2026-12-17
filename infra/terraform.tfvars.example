@@ -4,3 +4,4 @@ aws_region            = "ap-northeast-1"
 project_name          = "auth-lab"
 cognito_domain_prefix = "replace-me-auth-lab-unique-suffix"
 frontend_origin       = "http://localhost:5173"
+test_user_email       = "" # 作成する場合だけ受信可能なメールアドレスを設定。

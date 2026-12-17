@@ -18,6 +18,7 @@
 - 自動更新なし。アクセストークンとIDトークンは5分。リロードと期限切れで再ログインする。
 - ログアウトはアプリ状態削除とCognito `/logout`。発行済みJWTの即時無効化は行わない。
 - Cognito Lite＋Hosted UI classic。メールによる自己登録・確認、MFAなし。
+- 任意のtest_user_emailをtfvarsに指定すると、Cognito生成の仮パスワードをメールで受け取るテストユーザー1人をTerraformで作成する。空文字なら作成しない。パスワードはTerraformに指定しない。applyはユーザーが実行する。
 - APIは`GET /message`。`message-api/read`を要求し、成功時は`{ "message": "..." }`を返す。
 - ローカル画面は`http://localhost:5173`、コールバックは`/callback`。
 - LambdaはNode.js 24、128MB、5秒。ログは7日。AWS実行環境での確認は未実施。

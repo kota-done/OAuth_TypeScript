@@ -26,11 +26,16 @@ variables {
   aws_profile           = "mock-only-no-aws-connection"
   aws_account_id        = "000000000000"
   cognito_domain_prefix = "auth-lab-unit-test"
+  test_user_email       = ""
 }
 
 run "auth_contract" {
   command = plan
 
+  assert {
+    condition     = length(aws_cognito_user.test) == 0
+    error_message = "メール未設定ならテストユーザーを作成しません。"
+  }
   assert {
     condition     = !aws_cognito_user_pool_client.web.generate_secret && aws_cognito_user_pool_client.web.allowed_oauth_flows == toset(["code"])
     error_message = "SPAはシークレットなし・認可コードフローだけを使用します。"
@@ -75,4 +80,47 @@ run "reject_invalid_account" {
     aws_account_id = "invalid"
   }
   expect_failures = [var.aws_account_id]
+}
+
+run "invite_test_user" {
+  command = plan
+  variables {
+    test_user_email = "auth-test@example.com"
+  }
+  assert {
+    condition     = length(aws_cognito_user.test) == 1 && aws_cognito_user.test[0].user_pool_id == aws_cognito_user_pool.users.id
+    error_message = "指定したユーザープールにテストユーザーを1人だけ作成します。"
+  }
+  assert {
+    condition     = aws_cognito_user.test[0].username == "auth-test@example.com" && aws_cognito_user.test[0].attributes["email"] == "auth-test@example.com" && aws_cognito_user.test[0].desired_delivery_mediums == toset(["EMAIL"])
+    error_message = "指定メールをログイン名・招待先に使用します。"
+  }
+  assert {
+    condition     = aws_cognito_user.test[0].password == null && aws_cognito_user.test[0].temporary_password == null && aws_cognito_user.test[0].message_action == null && !contains(keys(aws_cognito_user.test[0].attributes), "email_verified")
+    error_message = "パスワードの指定・招待の抑制・メール確認済みの強制設定を行いません。"
+  }
+}
+
+run "reject_invalid_test_user_email" {
+  command = plan
+  variables {
+    test_user_email = "not-an-email"
+  }
+  expect_failures = [var.test_user_email]
+}
+
+run "reject_whitespace_test_user_email" {
+  command = plan
+  variables {
+    test_user_email = " "
+  }
+  expect_failures = [var.test_user_email]
+}
+
+run "reject_long_test_user_email" {
+  command = plan
+  variables {
+    test_user_email = "${join("", [for i in range(117) : "a"])}@example.com"
+  }
+  expect_failures = [var.test_user_email]
 }

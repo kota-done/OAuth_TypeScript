@@ -2,6 +2,41 @@
 
 パスワードの確認はCognitoが担当し、アプリは戻ってきた認可コードをトークンへ交換します。APIへ送るのはアクセストークンです。API GatewayがJWTを検証してからLambdaを呼び出します。
 
+## ログイン認証のOKを出すのは誰か
+
+**ログイン認証のOKを出すのはCognitoです。認可コードが返る時点で、Cognitoでの本人確認は成功しています。**
+
+次は、Cognitoのログイン画面でメールアドレスとパスワードを入力する場合のワークフローです。
+
+```text
+① Webアプリで「Cognitoでログイン」を押す
+   ↓
+② ブラウザがCognitoのログイン画面へ移動する
+   ↓
+③ 利用者がメールアドレス・パスワードを入力する
+   ↓
+④ Cognitoが、ユーザープールに登録された情報を使って本人確認する
+   ↓
+⑤ Cognitoが「認証OK」と判断する
+   ↓
+⑥ Cognitoが認可コードを発行して、Webアプリへ戻す
+   ↓
+⑦ アプリが認可コード＋verifierをCognitoへ送る
+   ↓
+⑧ CognitoがコードとPKCEを確認し、トークンを発行する
+```
+
+本人確認は④、認証OKの判断は⑤で行います。有効なCognitoログインセッションがある場合は、パスワードの再入力が省略される場合があります。
+
+| 確認すること | 判断する担当 |
+|---|---|
+| 入力したアカウント・パスワードでログインしてよいか | Cognito |
+| 戻ってきた応答が、今回開始したログインに対応するか | ブラウザ内のSDK：state・nonceの確認 |
+| 認可コードをトークンへ交換してよいか | Cognito：コード・PKCEの確認 |
+| 発行済みトークンでメッセージAPIを使ってよいか | API Gateway：JWT・スコープの確認 |
+
+パスワードの確認処理はAWSのCognitoが提供します。ReactやLambdaでは、認証の開始・応答の確認・APIアクセス時の確認を実装しています。
+
 ## 全体の流れ
 
 ```mermaid
@@ -15,15 +50,18 @@ sequenceDiagram
     Note over Web: state・nonce・code_verifier生成<br/>verifierからS256 challengeを生成
     Web->>Cognito: /oauth2/authorize<br/>client_id・redirect_uri・scope・state・nonce・challenge
     User->>Cognito: メールアドレス・パスワードでログイン
+    Note over Cognito: ユーザープールで本人確認<br/>Cognitoが認証OKを判断して認可コードを発行
     Cognito-->>Web: /callback?code=...&state=...
     Note over Web: URLからコードを除去・stateを照合
     Web->>Cognito: POST /oauth2/token<br/>code・code_verifier・client_id・redirect_uri
     Cognito-->>Web: ID・アクセス・リフレッシュトークン
     Note over Web: nonceなどの応答整合性を確認<br/>トークンはメモリに保持
+    User->>Web: 「認証付きで取得」を押す
     Web->>API: GET /message<br/>Authorization: Bearer アクセストークン
     Note over API: 署名・issuer・client_id/aud・期限・スコープ検証
     API->>Lambda: 検証済みクレーム・スコープ
-    Lambda-->>Web: 200 + メッセージ
+    Lambda-->>API: 200 + メッセージ
+    API-->>Web: API応答を返す
 ```
 
 ## 受け渡す情報と保存先
